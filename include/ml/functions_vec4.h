@@ -20,7 +20,7 @@ inline vec4 lerp(float t, vec4 v1, vec4 v2)
 /** clamp a vector to the interval [0,1]. */
 inline vec4 clamp_to_unit_interval(vec4 v)
 {
-#if defined(ML_USE_SIMD)
+#ifdef ML_USE_SIMD
 #    if defined(ML_SIMD_NEON)
     return vec4{
       vminq_f32(vmaxq_f32(v.data, vdupq_n_f32(0.0f)), vdupq_n_f32(1.0f))};

@@ -14,7 +14,7 @@ namespace ml
 struct vec2;
 struct vec3;
 
-#if defined(ML_USE_SIMD)
+#ifdef ML_USE_SIMD
 
 namespace simd
 {

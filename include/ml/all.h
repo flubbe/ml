@@ -47,19 +47,19 @@
 #include "closed_unit_interval.h"
 
 /* enable SIMD (if not requested to disable it). */
-#if !defined(ML_NO_SIMD)
+#ifndef ML_NO_SIMD
 #    define ML_USE_SIMD
 #endif /* ML_NO_SIMD */
 
 /* check if we should include vector swizzle functions. */
-#if !defined(ML_NO_SWIZZLE)
+#ifndef ML_NO_SWIZZLE
 #    define ML_DEFINE_SWIZZLE_FUNCTIONS
 #endif
 
 /*
  * SIMD.
  */
-#if defined(ML_USE_SIMD)
+#ifdef ML_USE_SIMD
 
 #    if defined(__x86_64__) || defined(_M_X64) || defined(__i386) || defined(_M_IX86)
 
@@ -104,7 +104,7 @@
 #include "fixed_point.h"
 
 /* include forward declarations when using swizzle functions. */
-#if defined(ML_DEFINE_SWIZZLE_FUNCTIONS)
+#ifdef ML_DEFINE_SWIZZLE_FUNCTIONS
 #    include "forward_decl.h"
 #endif /* defined(ML_DEFINE_SWIZZLE_FUNCTIONS) */
 
@@ -118,7 +118,7 @@
 #include "mat3x3.h"
 #include "mat4x4.h"
 
-#if defined(ML_DEFINE_SWIZZLE_FUNCTIONS)
+#ifdef ML_DEFINE_SWIZZLE_FUNCTIONS
 #    define ML_IMPLEMENT_SWIZZLE_FUNCTIONS
 #    include "vec2.h"
 #    include "vec3.h"

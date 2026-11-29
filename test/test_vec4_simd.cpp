@@ -40,6 +40,17 @@ BOOST_AUTO_TEST_CASE(initialization)
     BOOST_TEST((v5.x == 1 && v5.y == 2 && v5.z == 3 && v5.w == 4));
 }
 
+BOOST_AUTO_TEST_CASE(default_constructor)
+{
+    /* a default-constructed vector defaults the w-component to one
+     * (and x, y, z to zero) - same semantics as the scalar vec4. */
+    ml::simd::vec4 v;
+    BOOST_TEST(v.x == 0.0f);
+    BOOST_TEST(v.y == 0.0f);
+    BOOST_TEST(v.z == 0.0f);
+    BOOST_TEST(v.w == 1.0f);
+}
+
 BOOST_AUTO_TEST_CASE(is_zero)
 {
     BOOST_TEST(!ml::simd::vec4(0, 0, 0, 1).is_zero());

@@ -38,8 +38,10 @@ struct vec4
     };
 
     vec4()
-    : data{vdupq_n_f32(0.f)}
+    : data{vdupq_n_f32(0.0f)}
     {
+        /* by default w is initialized to one, so set it explicitly. */
+        w = 1.0f;
     }
 
     explicit vec4(float32x4_t in_data)
