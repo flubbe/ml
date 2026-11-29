@@ -20,7 +20,7 @@
 #    endif
 #endif
 
-#if defined(ML_USE_SIMD)
+#ifdef ML_USE_SIMD
 
 namespace ml
 {

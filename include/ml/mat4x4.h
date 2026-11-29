@@ -23,7 +23,7 @@
 #    endif
 #endif
 
-#if defined(ML_USE_SIMD)
+#ifdef ML_USE_SIMD
 
 /* ml::mat4x4 is the SIMD version */
 namespace ml
