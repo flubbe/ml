@@ -35,17 +35,29 @@ BOOST_AUTO_TEST_CASE(rounding)
 
 BOOST_AUTO_TEST_CASE(randomized_rounding)
 {
-    std::random_device rnd_device;
-    std::mt19937 mersenne_engine{rnd_device()};
-    std::uniform_real_distribution<float> dist{-1000, 1000};
+    constexpr unsigned int seed = 123456;
+    constexpr float quantization_error = 1.0f / 65536.0f;
 
-    auto gen = [&dist, &mersenne_engine]()
-    { return dist(mersenne_engine); };
+    std::mt19937 engine{seed};
+    std::uniform_real_distribution<float> dist{-1000.0f, 1000.0f};
 
     for(int i = 0; i < 10000; ++i)
     {
-        auto f = gen();
-        BOOST_CHECK(round(fixed_t{f}) == std::round(f));
+        const float f = dist(engine);
+
+        // Skip values that could cross a rounding boundary due to quantization.
+        const float distance_to_boundary =
+          std::abs(std::abs(f - std::round(f)) - 0.5f);
+
+        if(distance_to_boundary <= quantization_error)
+        {
+            continue;
+        }
+
+        BOOST_TEST_CONTEXT("f = " << f)
+        {
+            BOOST_CHECK_EQUAL(round(fixed_t{f}), std::round(f));
+        }
     }
 }
 

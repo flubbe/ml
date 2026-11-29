@@ -5,7 +5,7 @@
 
 ## Description
 
-A collection of mathematical classes and functions I use. The library is mainly a learning tool.
+A collection of mathematical classes and functions that I use. The library is mainly a learning tool.
 
 The library contains:
 
@@ -21,7 +21,7 @@ The library contains:
 ## Dependencies
 
 By default, the main library header `ml/all.h` will also include some C++ math headers, some boost math headers and parts of the compositional numeric library (CNL).
-This behavior can be disabled by defining `ML_NO_DEPS` before including `all.h`, and a fine-grain control is provided by the switches `ML_NO_CPP, ML_NO_BOOST, ML_NO_CNL`.
+This can is controlled by the switches `ML_NO_BOOST, ML_NO_CNL`.
 
 The tests rely on the [Boost.Test](https://www.boost.org) framework.
 
@@ -29,12 +29,26 @@ The tests rely on the [Boost.Test](https://www.boost.org) framework.
 
 The project uses C++20.
 
-As a header-only library, just include `all.h`.
+As a header-only library, simpliy include:
+```cpp
+#include <ml/all.h>
+```
 
-By default, SSE versions of the functions and classes are used. Set `ML_NO_SIMD` to use non-SSE versions. Set `ML_INCLUDE_SIMD` to include both SSE and non-SSE versions of `vec4` and `mat4x4` (the SSE versions are found in the namespace `simd`). Currently the library uses up to SSE 4.1.
+## SIMD support
 
-The library defines functions to access vector components similar to swizzle notation. This may increase build times and binary sizes and can be disabled by
-defining `ML_NO_SWIZZLE` before including `all.h`.
+The library provides architecture-specific SIMD implementations:
+
+- x86_64: SSE4.1
+- ARM64: NEON
+
+SIMD implementations are used by default on supported architectures. Define `ML_NO_SIMD` to 
+disable SIMD implementations and use the scalar implementations instead.
+
+## Vector component accessors
+
+The library provides vector component accessors similar to GLSL-style swizzling (e.g. `v.xyxy()`).
+
+These can be disabled by defining `ML_NO_SWIZZLE` before including `ml/all.h`.
 
 ## Building and running the tests
 
@@ -51,7 +65,7 @@ Run the tests:
 ctest --test-dir build
 ```
 
-The tests are written to the `bin/` directory.
+Test executables are placed in `bin/`.
 
 ## References and other libraries
 
