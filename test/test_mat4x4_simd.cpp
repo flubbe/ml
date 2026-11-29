@@ -124,6 +124,46 @@ BOOST_AUTO_TEST_CASE(randomized_multiplication)
     }
 }
 
+BOOST_AUTO_TEST_CASE(matrix_vector_multiplication)
+{
+    // non-symmetric matrix so M*v != M^T*v (guards against a transposed result).
+    ml::scalar::mat4x4 m{
+      {1, 2, 3, 4},
+      {2, 4, 3, 1},
+      {3, 1, 4, 2},
+      {4, 2, 1, 3}};
+    ml::simd::mat4x4 m_simd = mat_simd_init(m);
+
+    ml::scalar::vec4 v{1, 2, 3, 4};
+    ml::simd::vec4 v_simd = vec_simd_init(v);
+
+    auto r = m * v;
+    auto r_simd = m_simd * v_simd;
+
+    BOOST_TEST(r.x == r_simd.x);
+    BOOST_TEST(r.y == r_simd.y);
+    BOOST_TEST(r.z == r_simd.z);
+    BOOST_TEST(r.w == r_simd.w);
+
+    // randomized to catch any lingering transpose/ordering issue.
+    for(int i = 0; i < 1000; ++i)
+    {
+        ml::scalar::mat4x4 rm = get_random_mat<ml::scalar::mat4x4, ml::scalar::vec4>();
+        ml::simd::mat4x4 rm_simd = mat_simd_init(rm);
+
+        ml::scalar::vec4 rv = get_random_vec4<ml::scalar::vec4>();
+        ml::simd::vec4 rv_simd = vec_simd_init(rv);
+
+        auto s = rm * rv;
+        auto s_simd = rm_simd * rv_simd;
+
+        BOOST_REQUIRE(s.x == s_simd.x);
+        BOOST_REQUIRE(s.y == s_simd.y);
+        BOOST_REQUIRE(s.z == s_simd.z);
+        BOOST_REQUIRE(s.w == s_simd.w);
+    }
+}
+
 BOOST_AUTO_TEST_CASE(determinant)
 {
     ml::simd::mat4x4 m = ml::simd::mat4x4::zero();

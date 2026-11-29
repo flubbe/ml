@@ -74,13 +74,10 @@ struct mat4x4
     /* matrix-vector multiplication. */
     vec4 operator*(const vec4& v) const
     {
-        float32x4_t result = vmulq_n_f32(rows[0].data, v.x);
-
-        result = vfmaq_n_f32(result, rows[1].data, v.y);
-        result = vfmaq_n_f32(result, rows[2].data, v.z);
-        result = vfmaq_n_f32(result, rows[3].data, v.w);
-
-        return vec4{result};
+        return {rows[0].dot_product(v),
+                rows[1].dot_product(v),
+                rows[2].dot_product(v),
+                rows[3].dot_product(v)};
     }
 
     /* scaling */
