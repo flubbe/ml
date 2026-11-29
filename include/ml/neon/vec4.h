@@ -48,27 +48,39 @@ struct vec4
     }
 
     explicit vec4(const vec3& v)
+    : data{vdupq_n_f32(0.0f)}
     {
-        float elems[4] = {v.x, v.y, v.z, 1};
-        data = vld1q_f32(elems);
+        data = vsetq_lane_f32(v.x, data, 0);
+        data = vsetq_lane_f32(v.y, data, 1);
+        data = vsetq_lane_f32(v.z, data, 2);
+        data = vsetq_lane_f32(1.f, data, 3);
     }
 
     vec4(const vec3& v, float in_w)
+    : data{vdupq_n_f32(0.0f)}
     {
-        float elems[4] = {v.x, v.y, v.z, in_w};
-        data = vld1q_f32(elems);
+        data = vsetq_lane_f32(v.x, data, 0);
+        data = vsetq_lane_f32(v.y, data, 1);
+        data = vsetq_lane_f32(v.z, data, 2);
+        data = vsetq_lane_f32(in_w, data, 3);
     }
 
     vec4(float in_x, float in_y, float in_z)
+    : data{vdupq_n_f32(0.0f)}
     {
-        float elems[4] = {in_x, in_y, in_z, 1};
-        data = vld1q_f32(elems);
+        data = vsetq_lane_f32(in_x, data, 0);
+        data = vsetq_lane_f32(in_y, data, 1);
+        data = vsetq_lane_f32(in_z, data, 2);
+        data = vsetq_lane_f32(1.f, data, 3);
     }
 
     vec4(float in_x, float in_y, float in_z, float in_w)
+    : data{vdupq_n_f32(0.0f)}
     {
-        float elems[4] = {in_x, in_y, in_z, in_w};
-        data = vld1q_f32(elems);
+        data = vsetq_lane_f32(in_x, data, 0);
+        data = vsetq_lane_f32(in_y, data, 1);
+        data = vsetq_lane_f32(in_z, data, 2);
+        data = vsetq_lane_f32(in_w, data, 3);
     }
 
     explicit vec4(const float* v)
@@ -104,7 +116,11 @@ struct vec4
 
     float length() const
     {
+#    ifdef __GNUC__
         return sqrtf(length_squared());
+#    else
+        return std::sqrtf(length_squared());
+#    endif
     }
 
     float one_over_length() const
@@ -134,10 +150,21 @@ struct vec4
 
     void normalize()
     {
-        /* one_over_length is safe to call on zero vectors - no check needed. */
-        const auto inv = one_over_length();
-        data = vmulq_f32(data, vdupq_n_f32(inv));
+        const float len_sq = length_squared();
+
+        if(len_sq == 0.0f)
+        {
+            return;
+        }
+
+#    ifdef __GNUC__
+        const float inv_len = 1.0f / sqrtf(len_sq);
+#    else
+        const float inv_len = 1.0f / std::sqrtf(len_sq);
+#    endif
+        data = vmulq_n_f32(data, inv_len);
     }
+
     vec4 normalized() const
     {
         vec4 v{*this};
@@ -224,7 +251,7 @@ struct vec4
     /* exact comparisons */
     bool operator==(const vec4& v) const
     {
-        return vminvq_u32(vreinterpretq_u32_s32(vceqq_f32(data, v.data))) != 0;
+        return vminvq_u32(vreinterpretq_u32_f32(vceqq_f32(data, v.data))) != 0;
     }
 
     bool operator!=(const vec4& v) const
