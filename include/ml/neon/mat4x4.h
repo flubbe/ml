@@ -16,26 +16,6 @@ namespace ml
 namespace simd
 {
 
-namespace detail
-{
-
-inline void transpose4x4(
-  float32x4_t& row0,
-  float32x4_t& row1,
-  float32x4_t& row2,
-  float32x4_t& row3)
-{
-    const float32x4x2_t t0 = vtrnq_f32(row0, row1);
-    const float32x4x2_t t1 = vtrnq_f32(row2, row3);
-
-    row0 = vcombine_f32(vget_low_f32(t0.val[0]), vget_low_f32(t1.val[0]));
-    row1 = vcombine_f32(vget_low_f32(t0.val[1]), vget_low_f32(t1.val[1]));
-    row2 = vcombine_f32(vget_high_f32(t0.val[0]), vget_high_f32(t1.val[0]));
-    row3 = vcombine_f32(vget_high_f32(t0.val[1]), vget_high_f32(t1.val[1]));
-}
-
-}    // namespace detail
-
 /* validate vec4 definition. */
 static_assert(std::is_same<vec4, ml::simd::vec4>::value,
               "ml::simd::mat4x4 needs vec4 to match ml::simd::vec4");
@@ -46,9 +26,10 @@ struct mat4x4
     vec4 rows[4];
 
     mat4x4()
+    : rows{vec4::zero(), vec4::zero(), vec4::zero(), vec4::zero()}
     {
-        *this = zero();
     }
+
     mat4x4(const vec4& row0, const vec4& row1, const vec4& row2, const vec4& row3)
     : rows{row0, row1, row2, row3}
     {
@@ -93,12 +74,13 @@ struct mat4x4
     /* matrix-vector multiplication. */
     vec4 operator*(const vec4& v) const
     {
-        vec4 res;
-        for(int i = 0; i < 4; ++i)
-        {
-            res[i] = matmul_row_dot(rows[i], v);
-        }
-        return res;
+        float32x4_t result = vmulq_n_f32(rows[0].data, v.x);
+
+        result = vfmaq_n_f32(result, rows[1].data, v.y);
+        result = vfmaq_n_f32(result, rows[2].data, v.z);
+        result = vfmaq_n_f32(result, rows[3].data, v.w);
+
+        return vec4{result};
     }
 
     /* scaling */
@@ -126,12 +108,12 @@ struct mat4x4
         return *this;
     }
 
-    mat4x4 operator*=(float s)
+    mat4x4& operator*=(float s)
     {
         *this = *this * s;
         return *this;
     }
-    mat4x4 operator/=(float s)
+    mat4x4& operator/=(float s)
     {
         *this = *this * (1.0f / s);
         return *this;
@@ -150,7 +132,13 @@ struct mat4x4
     /* matrix transformations */
     void transpose()
     {
-        detail::transpose4x4(rows[0].data, rows[1].data, rows[2].data, rows[3].data);
+        const float32x4x2_t t0 = vtrnq_f32(rows[0].data, rows[1].data);
+        const float32x4x2_t t1 = vtrnq_f32(rows[2].data, rows[3].data);
+
+        rows[0].data = vcombine_f32(vget_low_f32(t0.val[0]), vget_low_f32(t1.val[0]));
+        rows[1].data = vcombine_f32(vget_low_f32(t0.val[1]), vget_low_f32(t1.val[1]));
+        rows[2].data = vcombine_f32(vget_high_f32(t0.val[0]), vget_high_f32(t1.val[0]));
+        rows[3].data = vcombine_f32(vget_high_f32(t0.val[1]), vget_high_f32(t1.val[1]));
     }
 
     mat4x4 transposed() const
@@ -240,15 +228,6 @@ private:
         result = vmlaq_n_f32(result, mat3, vgetq_lane_f32(row.data, 3));
 
         return result;
-    }
-
-    /* Compute dot-product of row with a column of the other matrix. */
-    static float matmul_row_dot(const vec4& row, const vec4& col)
-    {
-        const float32x4_t prod = vmulq_f32(row.data, col.data);
-        const float32x2_t lo = vget_low_f32(prod);
-        const float32x2_t hi = vget_high_f32(prod);
-        return vget_lane_f32(vadd_f32(lo, hi), 0);
     }
 
     /**
