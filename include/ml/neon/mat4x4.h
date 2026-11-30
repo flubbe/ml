@@ -147,9 +147,26 @@ struct mat4x4
 
     float determinant() const
     {
-        float det;
-        inverse(nullptr, &det);
-        return det;
+        const float m00 = rows[0].x, m01 = rows[0].y, m02 = rows[0].z, m03 = rows[0].w;
+        const float m10 = rows[1].x, m11 = rows[1].y, m12 = rows[1].z, m13 = rows[1].w;
+        const float m20 = rows[2].x, m21 = rows[2].y, m22 = rows[2].z, m23 = rows[2].w;
+        const float m30 = rows[3].x, m31 = rows[3].y, m32 = rows[3].z, m33 = rows[3].w;
+
+        const float s0 = m00 * m11 - m10 * m01;
+        const float s1 = m00 * m12 - m10 * m02;
+        const float s2 = m00 * m13 - m10 * m03;
+        const float s3 = m01 * m12 - m11 * m02;
+        const float s4 = m01 * m13 - m11 * m03;
+        const float s5 = m02 * m13 - m12 * m03;
+
+        const float c5 = m22 * m33 - m32 * m23;
+        const float c4 = m21 * m33 - m31 * m23;
+        const float c3 = m21 * m32 - m31 * m22;
+        const float c2 = m20 * m33 - m30 * m23;
+        const float c1 = m20 * m32 - m30 * m22;
+        const float c0 = m20 * m31 - m30 * m21;
+
+        return s0 * c5 - s1 * c4 + s2 * c3 + s3 * c2 - s4 * c1 + s5 * c0;
     }
 
     bool invert()
