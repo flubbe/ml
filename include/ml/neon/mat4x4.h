@@ -74,10 +74,12 @@ struct mat4x4
     /* matrix-vector multiplication. */
     vec4 operator*(const vec4& v) const
     {
-        return {rows[0].dot_product(v),
-                rows[1].dot_product(v),
-                rows[2].dot_product(v),
-                rows[3].dot_product(v)};
+        const mat4x4 transposed_matrix = transposed();
+        float32x4_t result = vmulq_n_f32(transposed_matrix.rows[0].data, vgetq_lane_f32(v.data, 0));
+        result = vmlaq_n_f32(result, transposed_matrix.rows[1].data, vgetq_lane_f32(v.data, 1));
+        result = vmlaq_n_f32(result, transposed_matrix.rows[2].data, vgetq_lane_f32(v.data, 2));
+        result = vmlaq_n_f32(result, transposed_matrix.rows[3].data, vgetq_lane_f32(v.data, 3));
+        return vec4{result};
     }
 
     /* scaling */

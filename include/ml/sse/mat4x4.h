@@ -135,7 +135,17 @@ struct mat4x4
     /* matrix-vector multiplication. */
     vec4 operator*(const vec4& v) const
     {
-        return {rows[0].dot_product(v), rows[1].dot_product(v), rows[2].dot_product(v), rows[3].dot_product(v)};
+        const mat4x4 transposed_matrix = transposed();
+        const __m128 weight0 = _mm_shuffle_ps(v.data, v.data, _MM_SHUFFLE(0, 0, 0, 0));
+        const __m128 weight1 = _mm_shuffle_ps(v.data, v.data, _MM_SHUFFLE(1, 1, 1, 1));
+        const __m128 weight2 = _mm_shuffle_ps(v.data, v.data, _MM_SHUFFLE(2, 2, 2, 2));
+        const __m128 weight3 = _mm_shuffle_ps(v.data, v.data, _MM_SHUFFLE(3, 3, 3, 3));
+
+        __m128 result = _mm_mul_ps(transposed_matrix.rows[0].data, weight0);
+        result = _mm_add_ps(result, _mm_mul_ps(transposed_matrix.rows[1].data, weight1));
+        result = _mm_add_ps(result, _mm_mul_ps(transposed_matrix.rows[2].data, weight2));
+        result = _mm_add_ps(result, _mm_mul_ps(transposed_matrix.rows[3].data, weight3));
+        return vec4{result};
     }
 
     /* scaling */
