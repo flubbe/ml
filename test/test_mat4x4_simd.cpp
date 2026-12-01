@@ -164,6 +164,27 @@ BOOST_AUTO_TEST_CASE(matrix_vector_multiplication)
     }
 }
 
+BOOST_AUTO_TEST_CASE(matrix_vector_multiplication_floating_point)
+{
+    ml::scalar::mat4x4 m{
+      {0.1f, 0.2f, 0.3f, 0.4f},
+      {0.5f, -0.6f, 0.7f, -0.8f},
+      {-0.9f, 1.1f, -1.3f, 1.7f},
+      {2.1f, -2.3f, 3.5f, -4.7f}};
+    ml::simd::mat4x4 m_simd = mat_simd_init(m);
+
+    ml::scalar::vec4 v{1.1f, -2.2f, 3.3f, -4.4f};
+    ml::simd::vec4 v_simd = vec_simd_init(v);
+
+    const auto result = m * v;
+    const auto result_simd = m_simd * v_simd;
+
+    BOOST_CHECK_CLOSE(result.x, result_simd.x, 0.001f);
+    BOOST_CHECK_CLOSE(result.y, result_simd.y, 0.001f);
+    BOOST_CHECK_CLOSE(result.z, result_simd.z, 0.001f);
+    BOOST_CHECK_CLOSE(result.w, result_simd.w, 0.001f);
+}
+
 BOOST_AUTO_TEST_CASE(determinant)
 {
     ml::simd::mat4x4 m = ml::simd::mat4x4::zero();
