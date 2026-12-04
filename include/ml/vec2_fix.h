@@ -69,11 +69,11 @@ struct vec2_fixed
 
     int area_sign(const vec2_fixed<F>& v) const
     {
+        const auto a = area(v);
 #ifdef ML_NO_BOOST
-        const auto a = area(other);
         return (a == 0) ? 0 : ((a > 0) ? 1 : -1);
 #else
-        return boost::math::sign(area(v));
+        return boost::math::sign(a);
 #endif
     }
 
